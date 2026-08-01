@@ -1,0 +1,85 @@
+<app-top-navbar></app-top-navbar>
+
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50 to-cyan-50 py-10 px-4 sm:px-6 lg:px-8">
+  <div class="mx-auto max-w-7xl">
+    <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Admin Dashboard</h1>
+        <p class="mt-1 text-sm text-slate-600">Live operational overview from real-time platform data.</p>
+      </div>
+      <div>
+        <button (click)="loadDashboard()" class="inline-flex items-center rounded-lg bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200 hover:bg-slate-50">
+          Refresh Data
+        </button>
+      </div>
+    </div>
+
+    <!-- <div *ngIf="loading" class="mb-8 rounded-2xl bg-white/80 p-4 text-sm font-medium text-slate-600 shadow-sm ring-1 ring-slate-200">
+      Loading dashboard data...
+    </div> -->
+
+    <div class="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div *ngFor="let stat of stats" class="rounded-2xl bg-white p-6 shadow-md ring-1 ring-slate-200">
+        <div class="flex items-center justify-between">
+          <div class="text-3xl">{{ stat.icon }}</div>
+        </div>
+        <div class="mt-4 text-4xl font-extrabold text-slate-900">{{ stat.value }}</div>
+        <div class="text-sm font-medium text-slate-600">{{ stat.label }}</div>
+      </div>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-3">
+      <section class="lg:col-span-2 rounded-2xl bg-white p-6 shadow-md ring-1 ring-slate-200">
+        <div class="mb-5 flex items-center justify-between">
+          <h2 class="text-xl font-bold text-slate-900">Recent Reports</h2>
+          <span class="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">Latest 4</span>
+        </div>
+        <div class="space-y-4">
+          <div *ngFor="let report of recentReports" class="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+            <div class="mb-2 flex items-center justify-between">
+              <h3 class="text-base font-bold text-slate-900">{{ report.type }}</h3>
+              <span class="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 ring-1 ring-slate-200">{{ report.status }}</span>
+            </div>
+            <p class="text-sm text-slate-600"><span class="font-semibold">Location:</span> {{ report.location }}</p>
+            <p class="mt-2 text-xs text-slate-500">{{ report.date | date:'medium' }}</p>
+          </div>
+          <div *ngIf="!loading && recentReports.length === 0" class="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">
+            No reports available.
+          </div>
+        </div>
+      </section>
+
+      <aside class="rounded-2xl bg-white p-6 shadow-md ring-1 ring-slate-200">
+        <div class="mb-5 flex items-center justify-between">
+          <h2 class="text-xl font-bold text-slate-900">Recent Feedback</h2>
+          <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">Latest 3</span>
+        </div>
+          <div class="space-y-4">
+            <div *ngFor="let feedback of recentFeedback" class="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+              <div class="mb-2 flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-900">{{ feedback.category }}</h3>
+                <span class="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 ring-1 ring-slate-200">{{ feedback.status }}</span>
+              </div>
+              <p class="text-sm text-slate-700">{{ feedback.comments }}</p>
+              <p class="mt-2 text-xs text-slate-500">{{ feedback.date | date:'medium' }}</p>
+            </div>
+            <div *ngIf="!loading && recentFeedback.length === 0" class="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">
+              No feedback available.
+            </div>
+          </div>
+      </aside>
+    </div>
+
+    <div class="mt-8 rounded-2xl bg-white p-6 shadow-md ring-1 ring-slate-200">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Generate Detailed Report</h2>
+          <p class="text-sm text-slate-600">Open a dedicated analytics page with live charts and metrics.</p>
+        </div>
+        <button (click)="showGeneratedReport()" class="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow hover:bg-indigo-700">
+          📊 Generate Report
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

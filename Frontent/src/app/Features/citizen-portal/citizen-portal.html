@@ -1,0 +1,244 @@
+<app-top-navbar></app-top-navbar>
+
+<div class="min-h-screen bg-emerald-50 py-10 px-4 sm:px-6 lg:px-8">
+  <div class="mx-auto max-w-7xl">
+    <div class="mb-8">
+      <h1 class="text-3xl font-extrabold tracking-tight text-emerald-900 sm:text-4xl">Welcome back, {{ userName }}</h1>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div *ngFor="let card of overviewCards" class="rounded-2xl bg-white p-5 shadow-sm border border-emerald-100">
+        <div class="flex items-center justify-between">
+          <div class="text-3xl">{{ card.icon }}</div>
+          <span class="rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-700">{{ card.label }}</span>
+        </div>
+        <div class="mt-6 text-4xl font-bold text-emerald-900">{{ card.value }}</div>
+      </div>
+    </div>
+
+    <div class="mt-8 grid gap-6 lg:grid-cols-3">
+      <section class="lg:col-span-2 rounded-2xl bg-white p-6 shadow-sm border border-emerald-100">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-semibold text-emerald-900">Citizen Services</h2>
+        </div>
+        <div class="mt-5 space-y-4">
+          <div (click)="openSustainabilityDashboard()" class="rounded-2xl border border-gray-200 bg-emerald-50 p-4 cursor-pointer hover:bg-emerald-100 transition">
+            <h3 class="text-lg font-semibold text-emerald-900">Sustainability dashboard</h3>
+            <p class="mt-1 text-sm text-gray-600">View your local sustainability metrics and community progress.</p>
+          </div>
+          <div (click)="openReportModal()" class="rounded-2xl border border-gray-200 bg-emerald-50 p-4 cursor-pointer hover:bg-emerald-100 transition">
+            <h3 class="text-lg font-semibold text-emerald-900">Report a city issue</h3>
+            
+          </div>
+          <div (click)="openFeedbackModal()" class="rounded-2xl border border-gray-200 bg-emerald-50 p-4 cursor-pointer hover:bg-emerald-100 transition">
+            <h3 class="text-lg font-semibold text-emerald-900">Give feedback</h3>
+            
+          </div>
+        </div>
+      </section>
+
+      <aside class="rounded-2xl bg-white p-6 shadow-sm border border-emerald-100">
+        <h2 class="text-xl font-semibold text-emerald-900">Notifications & alerts</h2>
+        <div *ngIf="loadingNotifications" class="mt-3 text-sm text-gray-500">Loading notifications...</div>
+        <div class="mt-5 space-y-4">
+          <div
+            *ngFor="let update of recentUpdates"
+            class="rounded-2xl p-4 transition-colors"
+            [ngClass]="
+              isNotificationRead(update)
+                ? 'border border-gray-200 bg-gray-50/80'
+                : 'border border-emerald-200 bg-emerald-50 shadow-sm ring-1 ring-emerald-100'
+            "
+          >
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex min-w-0 flex-1 items-center gap-2">
+                <h3
+                  class="font-semibold truncate"
+                  [ngClass]="isNotificationRead(update) ? 'text-gray-800' : 'text-emerald-950'"
+                >
+                  {{ update.category || 'Notification' }}
+                </h3>
+                <span
+                  *ngIf="!isNotificationRead(update)"
+                  class="inline-flex h-2 w-2 shrink-0 rounded-full bg-emerald-500"
+                  aria-hidden="true"
+                ></span>
+              </div>
+              <span class="shrink-0 text-sm text-gray-500">{{ update.createdDate | date:'short' }}</span>
+            </div>
+            <p
+              class="mt-2 text-sm"
+              [ngClass]="isNotificationRead(update) ? 'text-gray-600' : 'text-emerald-900'"
+            >
+              {{ update.message }}
+            </p>
+            <div class="mt-3 flex justify-end" *ngIf="!isNotificationRead(update)">
+              <button
+                type="button"
+                (click)="markNotificationRead(update, $event)"
+                class="text-xs font-semibold text-emerald-700 hover:text-emerald-900 underline-offset-2 hover:underline"
+              >
+                Mark as read
+              </button>
+            </div>
+          </div>
+          <div *ngIf="!loadingNotifications && recentUpdates.length === 0" class="text-sm text-gray-500">
+            No notifications available.
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Submitted Reports Section -->
+    <div class="mt-8">
+      <h2 class="text-2xl font-bold text-emerald-900 mb-4">Your Submitted Reports</h2>
+      <div *ngIf="loadingReports" class="text-sm text-gray-500 mb-3">Loading your reports...</div>
+      <div *ngIf="!loadingReports && submittedReports.length === 0" class="text-sm text-gray-500 mb-3">No reports submitted yet.</div>
+      <div class="grid gap-4 lg:grid-cols-2">
+        <div *ngFor="let report of submittedReports" class="rounded-2xl bg-white p-6 shadow-sm border border-emerald-100">
+          <div class="flex items-start justify-between">
+            <div class="flex-1">
+              <div class="flex items-center gap-2">
+                <h3 class="text-lg font-semibold text-emerald-900">{{ report.type }}</h3>
+              </div>
+              <p class="mt-1 text-sm text-gray-600"><strong>Location:</strong> {{ report.location }}</p>
+              <div class="mt-4 flex items-center justify-between">
+                <span class="text-xs text-gray-500">{{ report.date | date:'medium' }}</span>
+                <span class="inline-flex items-center rounded-full bg-blue-100 px-2 py-1 text-xs font-medium text-blue-800">{{ report.status }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-8">
+      <h2 class="text-2xl font-bold text-emerald-900 mb-4">Your Submitted Feedbacks</h2>
+      <div *ngIf="loadingFeedbacks" class="text-sm text-gray-500 mb-3">Loading your feedbacks...</div>
+      <div *ngIf="!loadingFeedbacks && submittedFeedbacks.length === 0" class="text-sm text-gray-500 mb-3">No feedbacks submitted yet.</div>
+      <div class="grid gap-4 lg:grid-cols-2">
+        <div *ngFor="let feedback of submittedFeedbacks" class="rounded-2xl bg-white p-6 shadow-sm border border-emerald-100">
+          <div class="flex items-start justify-between">
+            <div class="flex-1">
+              <h3 class="text-lg font-semibold text-emerald-900">{{ feedback.category }}</h3>
+              <p class="mt-2 text-sm text-gray-700">{{ feedback.comments }}</p>
+              <div class="mt-4 flex items-center justify-between">
+                <span class="text-xs text-gray-500">{{ feedback.date | date:'mediumDate' }}</span>
+                <span class="inline-flex items-center rounded-full bg-blue-100 px-2 py-1 text-xs font-medium text-blue-800">{{ feedback.status }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Feedback Modal -->
+<div *ngIf="showFeedbackModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+  <div class="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-2xl font-bold text-emerald-900">Share Your Feedback</h2>
+      <button (click)="closeFeedbackModal()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+    </div>
+
+    <form [formGroup]="feedbackForm" (ngSubmit)="submitFeedback()" class="space-y-4">
+      <div>
+        <label for="category" class="block text-sm font-medium text-gray-700">Category</label>
+        <select id="category" formControlName="category"
+               class="w-full mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                >
+          <option value="Waste">Waste</option>
+          <option value="Energy">Energy</option>
+          <option value="Water">Water</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="comments" class="block text-sm font-medium text-gray-700">Your Feedback</label>
+        <textarea id="comments" formControlName="comments" rows="4"
+                  class="w-full mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  placeholder="Share your detailed feedback..."></textarea>
+        <div *ngIf="feedbackForm.get('comments')?.invalid && feedbackForm.get('comments')?.touched" class="mt-1 text-sm text-red-600">
+          <span *ngIf="feedbackForm.get('comments')?.errors?.['required']">Feedback is required.</span>
+          <span *ngIf="feedbackForm.get('comments')?.errors?.['minlength']">Feedback must be at least 10 characters.</span>
+        </div>
+      </div>
+
+      <div>
+        <label for="feedbackStatus" class="block text-sm font-medium text-gray-700">Status</label>
+        <select id="feedbackStatus" formControlName="status"
+                class="w-full mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <option value="OPEN">OPEN</option>
+        </select>
+      </div>
+
+      <div class="flex gap-3 pt-4">
+        <button type="button" (click)="closeFeedbackModal()"
+                class="flex-1 rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+          Cancel
+        </button>
+        <button type="submit" [disabled]="feedbackForm.invalid"
+                class="flex-1 rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:bg-gray-400">
+          Submit Feedback
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Report Modal -->
+<div *ngIf="showReportModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+  <div class="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-2xl font-bold text-emerald-900">Report a City Issue</h2>
+      <button (click)="closeReportModal()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+    </div>
+
+    <form [formGroup]="reportForm" (ngSubmit)="submitReport()" class="space-y-4">
+      <div>
+        <label for="type" class="block text-sm font-medium text-gray-700">Issue Type</label>
+        <select id="type" formControlName="type"
+                class="w-full mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <option value="POLLUTION">Pollution</option>
+          <option value="WASTE">Waste</option>
+          <option value="ENERGY">Energy</option>
+          <option value="WATER">Water</option>
+        </select>
+        <div *ngIf="reportForm.get('type')?.invalid && reportForm.get('type')?.touched" class="mt-1 text-sm text-red-600">
+          <span *ngIf="reportForm.get('type')?.errors?.['required']">Please select an issue type.</span>
+        </div>
+      </div>
+
+      <div>
+        <label for="location" class="block text-sm font-medium text-gray-700">Location</label>
+        <input id="location" type="text" formControlName="location"
+               class="w-full mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500"
+               placeholder="Street address or location">
+        <div *ngIf="reportForm.get('location')?.invalid && reportForm.get('location')?.touched" class="mt-1 text-sm text-red-600">
+          <span *ngIf="reportForm.get('location')?.errors?.['required']">Location is required.</span>
+          <span *ngIf="reportForm.get('location')?.errors?.['minlength']">Location must be at least 5 characters.</span>
+        </div>
+      </div>
+
+      <div>
+        <label for="reportStatus" class="block text-sm font-medium text-gray-700">Status</label>
+        <select id="reportStatus" formControlName="status"
+                class="w-full mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <option value="OPEN">OPEN</option>
+        </select>
+      </div>
+
+      <div class="flex gap-3 pt-4">
+        <button type="button" (click)="closeReportModal()"
+                class="flex-1 rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+          Cancel
+        </button>
+        <button type="submit" [disabled]="reportForm.invalid"
+                class="flex-1 rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:bg-gray-400">
+          Submit Report
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
